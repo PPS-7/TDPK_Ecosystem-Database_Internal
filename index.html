@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecosystem Partners — True Digital Park</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ── Tokens ──────────────────────────────────────────────────── */
+:root {
+  /* Ink */
+  --ink:          #0f1117;
+  --ink-soft:     #3a3d4a;
+  --ink-muted:    #6b6f7e;
+  --ink-faint:    #a8acbb;
+  /* Surfaces */
+  --surface:        #f5f4f0;
+  --surface-raised: #faf9f7;
+  --surface-card:   #ffffff;
+  /* Borders */
+  --border:        rgba(15,17,23,0.09);
+  --border-strong: rgba(15,17,23,0.16);
+  /* ── TDPK Brand (from Figma prototype) ── */
+  --brand-red:    #e03028;   /* "true" wordmark */
+  --brand-green:  #39d853;   /* prototype accent green */
+  --brand-dark:   #0d1010;   /* topbar background */
+  /* Accent mapped to brand green */
+  --accent:       #1a6b2a;
+  --accent-mid:   #39d853;
+  --accent-light: #d4f5db;
+  /* Semantic status colours (unchanged) */
+  --green:        #1a6647; --green-light:  #e0f4eb;
+  --amber:        #92400e; --amber-light:  #fef3c7;
+  --red:          #9b1c1c; --red-light:    #fce8e8;
+  --violet:       #4c1d95; --violet-light: #ede9fe;
+  --teal:         #0f5156; --teal-light:   #ccfbf1;
+  --gold:         #b8860b; --gold-light:   #fdf6e3;
+  /* Shadows / radius */
+  --shadow-sm: 0 1px 3px rgba(15,17,23,0.06), 0 1px 2px rgba(15,17,23,0.04);
+  --shadow-md: 0 4px 12px rgba(15,17,23,0.08), 0 2px 4px rgba(15,17,23,0.05);
+  --shadow-lg: 0 12px 32px rgba(15,17,23,0.10), 0 4px 8px rgba(15,17,23,0.06);
+  --r: 12px; --r-sm: 8px; --r-xs: 6px;
+}
+
+/* ── Reset ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--ink); line-height: 1.55; }
+a { color: var(--accent); text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, select { font-family: inherit; }
+
+/* ── Loading ─────────────────────────────────────────────────── */
+#loading-overlay {
+  position: fixed; inset: 0; background: var(--brand-dark);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 999; gap: 16px;
+}
+.load-brand { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.load-brand .lb-true { font-family: 'DM Sans', sans-serif; font-size: 30px; font-weight: 700; color: var(--brand-red); line-height: 1; letter-spacing: -0.5px; }
+.load-brand .lb-dp   { font-size: 15px; font-weight: 400; color: rgba(255,255,255,0.55); letter-spacing: 0.03em; }
+.load-sub { font-size: 12px; color: rgba(255,255,255,0.35); letter-spacing: 0.08em; text-transform: uppercase; }
+.load-bar-wrap { width: 200px; height: 2px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.load-bar { height: 100%; background: var(--brand-green); border-radius: 2px; animation: loadSlide 1.5s ease infinite; }
+@keyframes loadSlide { 0%{width:0%;margin-left:0} 55%{width:60%;margin-left:20%} 100%{width:0%;margin-left:100%} }
+
+/* ── Shell ───────────────────────────────────────────────────── */
+.shell { display: grid; grid-template-columns: 224px 1fr; min-height: 100vh; }
+
+/* ── Topbar ──────────────────────────────────────────────────── */
+.topbar {
+  grid-column: 1 / -1; background: var(--brand-dark); height: 56px;
+  display: flex; align-items: center; padding: 0 24px; gap: 14px;
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+/* "true digital_park" logo — from prototype */
+.topbar-logo { display: flex; flex-direction: column; cursor: pointer; gap: 0; line-height: 1; }
+.topbar-logo .tl-true { font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; color: var(--brand-red); letter-spacing: -0.3px; }
+.topbar-logo .tl-dp   { font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.55); letter-spacing: 0.03em; }
+.topbar-sep { width: 1px; height: 20px; background: rgba(255,255,255,0.1); margin: 0 4px; }
+.topbar-sub { font-size: 12px; color: rgba(255,255,255,0.4); font-weight: 400; }
+.topbar-spacer { flex: 1; }
+.topbar-date { font-size: 11.5px; color: rgba(255,255,255,0.45); }
+.topbar-date strong { color: rgba(255,255,255,0.75); font-weight: 500; }
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--brand-green); color: var(--brand-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--surface-raised); border-right: 1px solid var(--border);
+  padding: 24px 0 32px; position: sticky; top: 56px;
+  height: calc(100vh - 56px); overflow-y: auto; overflow-x: hidden;
+}
+.nav-section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-faint); padding: 0 20px 8px; margin-top: 20px;
+}
+.nav-section-label:first-child { margin-top: 0; }
+.nav-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 20px; font-size: 13.5px; color: var(--ink-soft);
+  border-left: 2px solid transparent; cursor: pointer;
+  transition: background 0.12s, color 0.12s; user-select: none;
+}
+.nav-item:hover { background: rgba(15,17,23,0.03); }
+.nav-item.active {
+  background: var(--accent-light); color: var(--accent);
+  border-left-color: var(--brand-green); font-weight: 500;
+}
+.nav-pill {
+  font-size: 11px; font-weight: 600; background: var(--border-strong);
+  border-radius: 20px; padding: 1px 7px; color: var(--ink-muted);
+}
+.nav-item.active .nav-pill { background: var(--brand-green); color: var(--brand-dark); }
+.nav-icon { margin-right: 6px; font-size: 13px; }
+
+/* ── Main ────────────────────────────────────────────────────── */
+.main { padding: 32px 36px 48px; overflow-x: hidden; }
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── Page heading ────────────────────────────────────────────── */
+.page-heading { margin-bottom: 24px; }
+.page-heading h1 { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--ink); line-height: 1.2; }
+.page-heading h1 em { color: var(--accent); font-style: italic; }
+.page-heading p { font-size: 13px; color: var(--ink-muted); margin-top: 4px; }
+
+/* ── KPI Row ─────────────────────────────────────────────────── */
+.kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+.kpi-card {
+  background: var(--surface-card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 20px 22px;
+  box-shadow: var(--shadow-sm); overflow: hidden; position: relative;
+  animation: fadeUp 0.4s ease both;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+/* KPI top-bar colours — brand green replaces blue */
+.kpi-card.green-brand::before { background: linear-gradient(90deg, var(--brand-green), #6de88a); }
+.kpi-card.gold::before        { background: linear-gradient(90deg, var(--gold), #d4a520); }
+.kpi-card.green::before       { background: linear-gradient(90deg, var(--green), #2d9a6b); }
+.kpi-card.teal::before        { background: linear-gradient(90deg, var(--teal), #1a7a81); }
+.kpi-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px; }
+.kpi-num { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--ink); line-height: 1; }
+.kpi-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 6px; }
+.kpi-progress { margin-top: 14px; }
+.kpi-progress-wrap { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.kpi-progress-fill { height: 100%; border-radius: 4px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+.kpi-card.green-brand .kpi-progress-fill { background: var(--brand-green); }
+.kpi-card.gold  .kpi-progress-fill { background: var(--gold); }
+.kpi-card.green .kpi-progress-fill { background: var(--green); }
+.kpi-card.teal  .kpi-progress-fill { background: var(--teal); }
+.kpi-progress-label { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-faint); margin-top: 5px; }
+
+/* ── Grid helpers ────────────────────────────────────────────── */
+.grid-2   { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.grid-3-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+/* ── Card ────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface-card); border: 1px solid var(--border);
+  border-radius: var(--r); box-shadow: var(--shadow-sm); overflow: hidden;
+  animation: fadeUp 0.4s ease both;
+}
+.card-header {
+  padding: 18px 22px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.card-title-sub { font-size: 11.5px; font-weight: 300; color: var(--ink-muted); margin-top: 1px; }
+.card-action { font-size: 11.5px; font-weight: 500; color: var(--accent); cursor: pointer; }
+.card-action:hover { text-decoration: underline; }
+.card-body { padding: 18px 22px; }
+
+/* ── Category bars ───────────────────────────────────────────── */
+.cat-row { display: grid; grid-template-columns: 130px 1fr 48px; align-items: center; gap: 12px; padding: 7px 0; }
+.cat-label { font-size: 12.5px; color: var(--ink-soft); }
+.cat-bar-wrap { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.cat-bar { height: 100%; border-radius: 4px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+.cat-count { font-size: 12px; font-weight: 600; color: var(--ink-muted); text-align: right; }
+.cat-bar.str { background: var(--teal); }
+.cat-bar.crp { background: var(--brand-green); }   /* brand green */
+.cat-bar.inv { background: var(--gold); }
+.cat-bar.acd { background: var(--violet); }
+.cat-bar.gov { background: var(--amber); }
+
+/* ── MOU Pipeline track ──────────────────────────────────────── */
+.pipeline-track { display: flex; height: 28px; border-radius: var(--r-sm); overflow: hidden; margin-bottom: 12px; }
+.pipeline-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; transition: flex 0.8s ease; overflow: hidden; white-space: nowrap; min-width: 0; }
+.pipeline-seg.signed  { background: #1a6647; }
+.pipeline-seg.in-prog { background: var(--accent); }
+.pipeline-seg.none    { background: var(--border-strong); color: var(--ink-muted); }
+.pipeline-legend { display: flex; gap: 16px; flex-wrap: wrap; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ink-muted); }
+.leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Badges ──────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 500; white-space: nowrap;
+}
+.badge-active   { background: var(--green-light);   color: var(--green); }
+.badge-inactive { background: var(--border);         color: var(--ink-muted); }
+.badge-unknown  { background: var(--amber-light);    color: var(--amber); }
+.badge-signed   { background: var(--green-light);    color: var(--green); }
+.badge-in-prog  { background: var(--accent-light);   color: var(--accent); }
+.badge-none     { background: var(--border);         color: var(--ink-muted); }
+.badge-str      { background: var(--teal-light);     color: var(--teal); }
+.badge-crp      { background: var(--accent-light);   color: var(--accent); }
+.badge-inv      { background: var(--gold-light);     color: var(--gold); }
+.badge-acd      { background: var(--violet-light);   color: var(--violet); }
+.badge-gov      { background: var(--amber-light);    color: var(--amber); }
+
+/* ── Section divider ─────────────────────────────────────────── */
+.section-divider {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-faint); display: flex; align-items: center; gap: 10px; margin: 28px 0 16px;
+}
+.section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── Top countries ───────────────────────────────────────────── */
+.country-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+.country-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.country-row:last-child { border-bottom: none; }
+.country-name { color: var(--ink-soft); }
+.country-num  { font-weight: 600; color: var(--ink-muted); font-size: 11.5px; }
+
+/* ── Directory controls ──────────────────────────────────────── */
+.dir-controls { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.search-wrap { flex: 1; min-width: 200px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 9px 12px 9px 36px;
+  border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+  font-size: 13px; color: var(--ink); background: var(--surface-card);
+  outline: none; transition: border-color 0.15s;
+}
+.search-wrap input:focus { border-color: var(--brand-green); }
+.search-wrap::before { content: '⌕'; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 17px; color: var(--ink-faint); pointer-events: none; }
+select.filter-select {
+  padding: 8px 28px 8px 10px; border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm); font-size: 12.5px; color: var(--ink-soft);
+  background: var(--surface-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23a8acbb'/%3E%3C/svg%3E") no-repeat right 8px center;
+  appearance: none; cursor: pointer; outline: none;
+}
+select.filter-select:focus { border-color: var(--brand-green); }
+.dir-count { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+
+/* ── Table ───────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--ink-faint); padding: 0 12px 10px; text-align: left;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+tbody td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(57,216,83,0.03); }   /* green tint on hover */
+.org-name { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.3; }
+.org-meta { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+.org-id   { font-size: 10.5px; color: var(--ink-faint); font-family: monospace; }
+.website-link { font-size: 12px; color: var(--accent); }
+.website-link:hover { text-decoration: underline; }
+
+/* ── Pagination ──────────────────────────────────────────────── */
+.pagination { display: flex; align-items: center; gap: 6px; margin-top: 20px; justify-content: center; }
+.page-btn {
+  padding: 5px 11px; border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm); font-size: 12.5px; color: var(--ink-soft);
+  background: var(--surface-card); cursor: pointer; transition: background 0.12s;
+}
+.page-btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--brand-green); }
+.page-btn.active { background: var(--brand-green); color: var(--brand-dark); border-color: var(--brand-green); font-weight: 600; }
+.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.page-info { font-size: 12px; color: var(--ink-muted); padding: 0 8px; }
+
+/* ── MOU partner cards ───────────────────────────────────────── */
+.mou-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.mou-card {
+  background: var(--surface-card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px 18px; box-shadow: var(--shadow-sm);
+  animation: fadeUp 0.3s ease both;
+}
+.mou-card-name { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.35; margin-bottom: 4px; }
+.mou-card-meta { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 10px; }
+.mou-card-footer { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ── Empty state ─────────────────────────────────────────────── */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--ink-muted); }
+.empty-state .empty-icon { font-size: 32px; margin-bottom: 10px; }
+.empty-state p { font-size: 13px; }
+
+/* ── Score dots ──────────────────────────────────────────────── */
+.score-dots { display: flex; gap: 2px; }
+.score-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+.score-dot.on { background: var(--brand-green); }   /* brand green dots */
+
+/* ── Animations ──────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .kpi-row { grid-template-columns: repeat(2,1fr); }
+  .grid-2, .grid-3-1 { grid-template-columns: 1fr; }
+  .mou-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading-overlay">
+  <div class="load-brand">
+    <span class="lb-true">true</span>
+    <span class="lb-dp">digital_park</span>
+  </div>
+  <div class="load-sub">Loading Ecosystem Partners</div>
+  <div class="load-bar-wrap"><div class="load-bar"></div></div>
+</div>
+
+<div class="shell" id="app" style="display:none">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <!-- "true digital_park" logo from prototype -->
+    <div class="topbar-logo" onclick="switchView('dashboard','')">
+      <span class="tl-true">true</span>
+      <span class="tl-dp">digital_park</span>
+    </div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-sub">Ecosystem Partners</div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-date"><strong id="today-date"></strong></div>
+    <div class="avatar">P</div>
+  </header>
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="nav-section-label">Overview</div>
+    <div class="nav-item active" data-view="dashboard">
+      <span><span class="nav-icon">◈</span> Dashboard</span>
+    </div>
+
+    <div class="nav-section-label">Directory</div>
+    <div class="nav-item" data-view="directory" data-filter-type="">
+      <span><span class="nav-icon">◉</span> All Partners</span>
+      <span class="nav-pill" id="nav-all">—</span>
+    </div>
+    <div class="nav-item" data-view="directory" data-filter-type="STR">
+      <span><span class="nav-icon">◦</span> Startups &amp; SMEs</span>
+      <span class="nav-pill" id="nav-str">—</span>
+    </div>
+    <div class="nav-item" data-view="directory" data-filter-type="CRP">
+      <span><span class="nav-icon">◦</span> Corporates</span>
+      <span class="nav-pill" id="nav-crp">—</span>
+    </div>
+    <div class="nav-item" data-view="directory" data-filter-type="INV">
+      <span><span class="nav-icon">◦</span> Investors</span>
+      <span class="nav-pill" id="nav-inv">—</span>
+    </div>
+    <div class="nav-item" data-view="directory" data-filter-type="ACD">
+      <span><span class="nav-icon">◦</span> Academia</span>
+      <span class="nav-pill" id="nav-acd">—</span>
+    </div>
+    <div class="nav-item" data-view="directory" data-filter-type="GOV">
+      <span><span class="nav-icon">◦</span> Gov &amp; Associations</span>
+      <span class="nav-pill" id="nav-gov">—</span>
+    </div>
+
+    <div class="nav-section-label">MOU</div>
+    <div class="nav-item" data-view="mou">
+      <span><span class="nav-icon">✦</span> MOU Pipeline</span>
+      <span class="nav-pill" id="nav-mou">—</span>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ── Dashboard View ── -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-heading">
+        <h1>Ecosystem <em>Dashboard</em></h1>
+        <p>Live overview of TDPK's international partner network</p>
+      </div>
+
+      <!-- KPI cards -->
+      <div class="kpi-row">
+        <div class="kpi-card green-brand" style="animation-delay:0s">
+          <div class="kpi-label">Total Partners</div>
+          <div class="kpi-num" id="kpi-total">—</div>
+          <div class="kpi-sub" id="kpi-total-sub">Loading…</div>
+          <div class="kpi-progress">
+            <div class="kpi-progress-wrap"><div class="kpi-progress-fill" id="kpi-total-bar" style="width:100%"></div></div>
+            <div class="kpi-progress-label"><span>Ecosystem size</span><span id="kpi-total-pct">—</span></div>
+          </div>
+        </div>
+        <div class="kpi-card green" style="animation-delay:0.05s">
+          <div class="kpi-label">Active Partners</div>
+          <div class="kpi-num" id="kpi-active">—</div>
+          <div class="kpi-sub" id="kpi-active-sub">—</div>
+          <div class="kpi-progress">
+            <div class="kpi-progress-wrap"><div class="kpi-progress-fill" id="kpi-active-bar" style="width:0%"></div></div>
+            <div class="kpi-progress-label"><span>% of total</span><span id="kpi-active-pct">—</span></div>
+          </div>
+        </div>
+        <div class="kpi-card gold" style="animation-delay:0.10s">
+          <div class="kpi-label">MOU Signed</div>
+          <div class="kpi-num" id="kpi-mou">—</div>
+          <div class="kpi-sub">Annual target: 24</div>
+          <div class="kpi-progress">
+            <div class="kpi-progress-wrap"><div class="kpi-progress-fill" id="kpi-mou-bar" style="width:0%"></div></div>
+            <div class="kpi-progress-label"><span>Progress to target</span><span id="kpi-mou-pct">—</span></div>
+          </div>
+        </div>
+        <div class="kpi-card teal" style="animation-delay:0.15s">
+          <div class="kpi-label">In Pipeline</div>
+          <div class="kpi-num" id="kpi-pipeline">—</div>
+          <div class="kpi-sub">MOU in progress</div>
+          <div class="kpi-progress">
+            <div class="kpi-progress-wrap"><div class="kpi-progress-fill" id="kpi-pipeline-bar" style="width:0%"></div></div>
+            <div class="kpi-progress-label"><span>Signed + In Progress</span><span id="kpi-pipeline-pct">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category breakdown + MOU -->
+      <div class="grid-3-1">
+        <div class="card" style="animation-delay:0.2s">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Partner Categories</div>
+              <div class="card-title-sub">Distribution by entity type</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="cat-row"><div class="cat-label">Startups &amp; SMEs</div><div class="cat-bar-wrap"><div class="cat-bar str" style="width:0%"></div></div><div class="cat-count" id="cnt-str">—</div></div>
+            <div class="cat-row"><div class="cat-label">Corporates</div><div class="cat-bar-wrap"><div class="cat-bar crp" style="width:0%"></div></div><div class="cat-count" id="cnt-crp">—</div></div>
+            <div class="cat-row"><div class="cat-label">Investors</div><div class="cat-bar-wrap"><div class="cat-bar inv" style="width:0%"></div></div><div class="cat-count" id="cnt-inv">—</div></div>
+            <div class="cat-row"><div class="cat-label">Academia</div><div class="cat-bar-wrap"><div class="cat-bar acd" style="width:0%"></div></div><div class="cat-count" id="cnt-acd">—</div></div>
+            <div class="cat-row"><div class="cat-label">Gov &amp; Assoc</div><div class="cat-bar-wrap"><div class="cat-bar gov" style="width:0%"></div></div><div class="cat-count" id="cnt-gov">—</div></div>
+          </div>
+        </div>
+        <div class="card" style="animation-delay:0.25s">
+          <div class="card-header">
+            <div><div class="card-title">MOU Status</div><div class="card-title-sub">Signed &amp; in progress</div></div>
+          </div>
+          <div class="card-body">
+            <div class="pipeline-track">
+              <div class="pipeline-seg signed"  id="seg-signed"  style="flex:0">—</div>
+              <div class="pipeline-seg in-prog" id="seg-inprog" style="flex:0">—</div>
+              <div class="pipeline-seg none"    id="seg-none"   style="flex:1">—</div>
+            </div>
+            <div class="pipeline-legend">
+              <div class="leg-item"><div class="leg-dot" style="background:#1a6647"></div><span>Signed (<span id="leg-signed">0</span>)</span></div>
+              <div class="leg-item"><div class="leg-dot" style="background:var(--accent)"></div><span>In Progress (<span id="leg-inprog">0</span>)</span></div>
+              <div class="leg-item"><div class="leg-dot" style="background:var(--border-strong)"></div><span>None (<span id="leg-none">0</span>)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top countries + Status breakdown -->
+      <div class="grid-2">
+        <div class="card" style="animation-delay:0.3s">
+          <div class="card-header">
+            <div><div class="card-title">Top Partner Countries</div><div class="card-title-sub">By number of partners</div></div>
+          </div>
+          <div class="card-body">
+            <div class="country-grid" id="country-grid"></div>
+          </div>
+        </div>
+        <div class="card" style="animation-delay:0.35s">
+          <div class="card-header">
+            <div><div class="card-title">Status Breakdown</div><div class="card-title-sub">Active / Inactive / Unknown</div></div>
+          </div>
+          <div class="card-body" id="status-breakdown"></div>
+        </div>
+      </div>
+
+      <!-- Featured partners -->
+      <div class="section-divider">Featured Partners — Score 5</div>
+      <div class="card" style="animation-delay:0.4s">
+        <div class="card-header">
+          <div><div class="card-title">Top-Rated Active Partners</div><div class="card-title-sub">Score 5 · Active</div></div>
+          <span class="card-action" onclick="switchView('directory','')">View all →</span>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Organisation</th><th>Category</th><th>Country</th><th>MOU</th><th>Score</th>
+              </tr></thead>
+              <tbody id="featured-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div><!-- /dashboard -->
+
+    <!-- ── Directory View ── -->
+    <div class="view" id="view-directory">
+      <div class="page-heading">
+        <h1>Partner <em>Directory</em></h1>
+        <p id="dir-heading-sub">All 6,021 ecosystem partners</p>
+      </div>
+      <div class="dir-controls">
+        <div class="search-wrap">
+          <input type="text" id="dir-search" placeholder="Search partners, country, industry…" oninput="onSearch()">
+        </div>
+        <select class="filter-select" id="filter-type" onchange="onFilter()">
+          <option value="">All Types</option>
+          <option value="STR">Startups &amp; SMEs</option>
+          <option value="CRP">Corporates</option>
+          <option value="INV">Investors</option>
+          <option value="ACD">Academia</option>
+          <option value="GOV">Gov &amp; Associations</option>
+        </select>
+        <select class="filter-select" id="filter-status" onchange="onFilter()">
+          <option value="">All Status</option>
+          <option value="A">Active</option>
+          <option value="I">Inactive</option>
+          <option value="U">Unknown</option>
+        </select>
+        <select class="filter-select" id="filter-mou" onchange="onFilter()">
+          <option value="">All MOU</option>
+          <option value="Y">Signed</option>
+          <option value="P">In Progress</option>
+          <option value="N">None</option>
+        </select>
+        <select class="filter-select" id="filter-country" onchange="onFilter()">
+          <option value="">All Countries</option>
+        </select>
+        <span class="dir-count" id="dir-count"></span>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th style="width:36%">Organisation</th>
+                <th>Category</th><th>Country</th><th>Industry</th><th>MOU</th><th>Score</th><th>Website</th>
+              </tr></thead>
+              <tbody id="dir-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="pagination" id="dir-pagination"></div>
+    </div><!-- /directory -->
+
+    <!-- ── MOU View ── -->
+    <div class="view" id="view-mou">
+      <div class="page-heading">
+        <h1>MOU <em>Pipeline</em></h1>
+        <p>Partners with active or signed MOU relationships</p>
+      </div>
+      <div class="section-divider">Signed MOUs</div>
+      <div class="mou-grid" id="mou-signed-grid"></div>
+      <div class="section-divider">In Progress</div>
+      <div class="mou-grid" id="mou-inprog-grid"></div>
+    </div><!-- /mou -->
+
+  </main>
+</div><!-- /shell -->
+
+<script>
+// ── Config ──────────────────────────────────────────────────
+const API = 'https://script.google.com/macros/s/AKfycby9FmcoBXT_8DgXLh4Rt02Wh82H80NwzaWmkTJZ6RZfmigq81uaXQl-2V8_fAlFega1sw/exec';
+const PAGE_SIZE = 50;
+
+// ── State ───────────────────────────────────────────────────
+let ALL = [], FILTERED = [], currentPage = 1, currentView = 'dashboard', activeTypeFilter = '';
+
+// ── Flag map ────────────────────────────────────────────────
+const FLAGS={Thailand:'🇹🇭',Japan:'🇯🇵',Singapore:'🇸🇬','South Korea':'🇰🇷',China:'🇨🇳',USA:'🇺🇸','UK (England)':'🇬🇧','UK (Scotland)':'🇬🇧','UK (Wales)':'🇬🇧',Australia:'🇦🇺',Malaysia:'🇲🇾',Indonesia:'🇮🇩',Vietnam:'🇻🇳','Hong Kong':'🇭🇰',Taiwan:'🇹🇼',India:'🇮🇳',Philippines:'🇵🇭',Germany:'🇩🇪',France:'🇫🇷',Canada:'🇨🇦',Netherlands:'🇳🇱',Sweden:'🇸🇪',Finland:'🇫🇮',Israel:'🇮🇱','UAE (Dubai)':'🇦🇪',Dubai:'🇦🇪','New Zealand':'🇳🇿',Italy:'🇮🇹',Spain:'🇪🇸',Brazil:'🇧🇷',Luxembourg:'🇱🇺',Belgium:'🇧🇪',Poland:'🇵🇱',Cambodia:'🇰🇭',Myanmar:'🇲🇲',Laos:'🇱🇦','Sri Lanka':'🇱🇰',Bangladesh:'🇧🇩',Norway:'🇳🇴',Denmark:'🇩🇰',Switzerland:'🇨🇭',Austria:'🇦🇹',Portugal:'🇵🇹',Ireland:'🇮🇪','South Africa':'🇿🇦',Kenya:'🇰🇪',Nigeria:'🇳🇬',Egypt:'🇪🇬',Morocco:'🇲🇦',Macau:'🇲🇴',Mongolia:'🇲🇳',Mexico:'🇲🇽',Argentina:'🇦🇷',Colombia:'🇨🇴',Russia:'🇷🇺',Uzbekistan:'🇺🇿',Ukraine:'🇺🇦',Kazakhstan:'🇰🇿'};
+function flag(c){return FLAGS[c]||'🌐'}
+
+// ── Type config ─────────────────────────────────────────────
+const TYPE_CFG={STR:{label:'Startup / SME',bc:'badge-str'},CRP:{label:'Corporate',bc:'badge-crp'},INV:{label:'Investor',bc:'badge-inv'},ACD:{label:'Academia',bc:'badge-acd'},GOV:{label:'Gov / Assoc',bc:'badge-gov'}};
+function typeBadge(t){const c=TYPE_CFG[t]||{label:t,bc:'badge-inactive'};return `<span class="badge ${c.bc}">${c.label}</span>`}
+function mouBadge(m){if(m==='Y')return'<span class="badge badge-signed">✓ Signed</span>';if(m==='P')return'<span class="badge badge-in-prog">◉ In Progress</span>';return'<span class="badge badge-none">—</span>'}
+function statusBadge(s){if(s==='A')return'<span class="badge badge-active">● Active</span>';if(s==='I')return'<span class="badge badge-inactive">◦ Inactive</span>';return'<span class="badge badge-unknown">? Unknown</span>'}
+function scoreDots(sc){const n=parseInt(sc)||0;let h='<div class="score-dots">';for(let i=1;i<=5;i++)h+=`<div class="score-dot${i<=n?' on':''}"></div>`;return h+'</div>'}
+
+// ── Boot ────────────────────────────────────────────────────
+document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+fetch(API)
+  .then(r=>r.json())
+  .then(res=>{ALL=res.data||[];init()})
+  .catch(err=>{
+    document.getElementById('loading-overlay').innerHTML=`<div style="text-align:center;padding:32px;color:#fff">
+      <div style="font-size:24px;margin-bottom:8px">⚠</div>
+      <div style="font-weight:600;margin-bottom:4px">Could not load partners</div>
+      <div style="font-size:12px;opacity:0.5">${err.message}</div></div>`;
+  });
+
+function init(){
+  buildCountryFilter();computeStats();renderDashboard();updateNavCounts();applyFiltersAndRender();renderMOU();
+  document.getElementById('loading-overlay').style.display='none';
+  document.getElementById('app').style.display='grid';
+  animateBars();setupNav();
+}
+
+// ── Stats ───────────────────────────────────────────────────
+let STATS={};
+function computeStats(){
+  const s={total:0,active:0,inactive:0,unknown:0,mou_y:0,mou_p:0,mou_n:0,by_type:{}};
+  s.total=ALL.length;
+  for(const p of ALL){
+    if(p.s==='A')s.active++;else if(p.s==='I')s.inactive++;else s.unknown++;
+    if(p.m==='Y')s.mou_y++;else if(p.m==='P')s.mou_p++;else s.mou_n++;
+    s.by_type[p.t]=(s.by_type[p.t]||0)+1;
+  }
+  STATS=s;
+}
+
+// ── Dashboard render ─────────────────────────────────────────
+function renderDashboard(){
+  const s=STATS;
+  document.getElementById('kpi-total').textContent=s.total.toLocaleString();
+  document.getElementById('kpi-total-sub').textContent=`${s.active.toLocaleString()} active · ${s.inactive} inactive`;
+  document.getElementById('kpi-total-pct').textContent='6,021 total';
+  document.getElementById('kpi-active').textContent=s.active.toLocaleString();
+  document.getElementById('kpi-active-sub').textContent=`${s.inactive} inactive · ${s.unknown} unknown`;
+  document.getElementById('kpi-active-pct').textContent=pct(s.active,s.total);
+  document.getElementById('kpi-active-bar').style.width=pct(s.active,s.total);
+  document.getElementById('kpi-mou').textContent=s.mou_y;
+  document.getElementById('kpi-mou-pct').textContent=pct(s.mou_y,24);
+  document.getElementById('kpi-mou-bar').style.width=Math.min(100,(s.mou_y/24)*100)+'%';
+  document.getElementById('kpi-pipeline').textContent=s.mou_p;
+  document.getElementById('kpi-pipeline-pct').textContent=`${s.mou_y+s.mou_p} total`;
+  document.getElementById('kpi-pipeline-bar').style.width=pct(s.mou_y+s.mou_p,s.total);
+
+  const max=Math.max(...Object.values(s.by_type));
+  for(const[t,el]of[['STR','str'],['CRP','crp'],['INV','inv'],['ACD','acd'],['GOV','gov']]){
+    const count=s.by_type[t]||0;
+    document.getElementById('cnt-'+el).textContent=count.toLocaleString();
+    document.querySelector('.cat-bar.'+el).style.width=pct(count,max);
+  }
+
+  document.getElementById('seg-signed').style.flex=s.mou_y;
+  document.getElementById('seg-signed').textContent=s.mou_y>0?`✓ ${s.mou_y}`:'';
+  document.getElementById('seg-inprog').style.flex=s.mou_p;
+  document.getElementById('seg-inprog').textContent=s.mou_p>0?`◉ ${s.mou_p}`:'';
+  document.getElementById('seg-none').style.flex=s.mou_n;
+  document.getElementById('seg-none').textContent=s.mou_n>0?s.mou_n.toLocaleString():'';
+  document.getElementById('leg-signed').textContent=s.mou_y;
+  document.getElementById('leg-inprog').textContent=s.mou_p;
+  document.getElementById('leg-none').textContent=s.mou_n.toLocaleString();
+
+  const countryCount={};
+  for(const p of ALL){if(p.c)countryCount[p.c]=(countryCount[p.c]||0)+1}
+  const top=Object.entries(countryCount).sort((a,b)=>b[1]-a[1]).slice(0,20);
+  document.getElementById('country-grid').innerHTML=top.map(([c,n])=>`
+    <div class="country-row"><span class="country-name">${flag(c)} ${c}</span><span class="country-num">${n.toLocaleString()}</span></div>`).join('');
+
+  document.getElementById('status-breakdown').innerHTML=`
+    <div class="cat-row"><div class="cat-label" style="color:var(--green)">● Active</div><div class="cat-bar-wrap"><div class="cat-bar crp" style="background:var(--green);width:${pct(s.active,s.total)}"></div></div><div class="cat-count">${s.active.toLocaleString()}</div></div>
+    <div class="cat-row"><div class="cat-label" style="color:var(--ink-muted)">◦ Inactive</div><div class="cat-bar-wrap"><div class="cat-bar crp" style="background:var(--ink-faint);width:${pct(s.inactive,s.total)}"></div></div><div class="cat-count">${s.inactive}</div></div>
+    <div class="cat-row"><div class="cat-label" style="color:var(--amber)">? Unknown</div><div class="cat-bar-wrap"><div class="cat-bar crp" style="background:var(--amber);width:${pct(s.unknown,s.total)}"></div></div><div class="cat-count">${s.unknown.toLocaleString()}</div></div>`;
+
+  const featured=ALL.filter(p=>p.s==='A'&&parseInt(p.sc)===5).slice(0,15);
+  document.getElementById('featured-tbody').innerHTML=featured.map(p=>`
+    <tr>
+      <td><div class="org-name">${flag(p.c)} ${esc(p.n)}</div><div class="org-id">${esc(p.i)}</div></td>
+      <td>${typeBadge(p.t)}</td>
+      <td><div class="org-meta">${esc(p.c)}</div></td>
+      <td>${esc((p.ind||'').substring(0,30))}</td>
+      <td>${mouBadge(p.m)}</td>
+      <td>${scoreDots(p.sc)}</td>
+    </tr>`).join('');
+}
+
+// ── MOU view ────────────────────────────────────────────────
+function renderMOU(){
+  const signed=ALL.filter(p=>p.m==='Y');
+  const inprog=ALL.filter(p=>p.m==='P');
+  const mouCard=p=>{
+    const ws=p.w?`<a href="${p.w.startsWith('http')?p.w:'https://'+p.w}" target="_blank" class="website-link">↗</a>`:'';
+    return `<div class="mou-card"><div class="mou-card-name">${flag(p.c)} ${esc(p.n)} ${ws}</div><div class="mou-card-meta">${esc(p.c)} · ${esc((p.ind||'').substring(0,40))}</div><div class="mou-card-footer">${mouBadge(p.m)} ${typeBadge(p.t)} ${scoreDots(p.sc)}</div></div>`;
+  };
+  document.getElementById('mou-signed-grid').innerHTML=signed.length?signed.map(mouCard).join(''):'<div class="empty-state"><div class="empty-icon">◎</div><p>No signed MOUs found</p></div>';
+  document.getElementById('mou-inprog-grid').innerHTML=inprog.length?inprog.map(mouCard).join(''):'<div class="empty-state"><div class="empty-icon">◎</div><p>No in-progress MOUs found</p></div>';
+}
+
+// ── Nav counts ───────────────────────────────────────────────
+function updateNavCounts(){
+  const s=STATS;
+  document.getElementById('nav-all').textContent=s.total.toLocaleString();
+  for(const t of['STR','CRP','INV','ACD','GOV'])
+    document.getElementById('nav-'+t.toLowerCase()).textContent=(s.by_type[t]||0).toLocaleString();
+  document.getElementById('nav-mou').textContent=(s.mou_y+s.mou_p);
+}
+
+// ── Country filter ───────────────────────────────────────────
+function buildCountryFilter(){
+  const countries=[...new Set(ALL.map(p=>p.c).filter(Boolean))].sort();
+  const sel=document.getElementById('filter-country');
+  countries.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=`${flag(c)} ${c}`;sel.appendChild(o)});
+}
+
+// ── Directory filters ─────────────────────────────────────────
+function applyFiltersAndRender(){
+  const q=(document.getElementById('dir-search').value||'').toLowerCase();
+  const ftype=document.getElementById('filter-type').value;
+  const fstat=document.getElementById('filter-status').value;
+  const fmou=document.getElementById('filter-mou').value;
+  const fctry=document.getElementById('filter-country').value;
+  FILTERED=ALL.filter(p=>{
+    if(activeTypeFilter&&p.t!==activeTypeFilter)return false;
+    if(ftype&&p.t!==ftype)return false;
+    if(fstat&&p.s!==fstat)return false;
+    if(fmou&&p.m!==fmou)return false;
+    if(fctry&&p.c!==fctry)return false;
+    if(q&&!((p.n||'').toLowerCase().includes(q)||(p.c||'').toLowerCase().includes(q)||(p.ind||'').toLowerCase().includes(q)||(p.i||'').toLowerCase().includes(q)))return false;
+    return true;
+  });
+  currentPage=1;renderDirTable();updateDirCount();
+}
+function onSearch(){applyFiltersAndRender()}
+function onFilter(){applyFiltersAndRender()}
+
+function renderDirTable(){
+  const start=(currentPage-1)*PAGE_SIZE;
+  const page=FILTERED.slice(start,start+PAGE_SIZE);
+  const tbody=document.getElementById('dir-tbody');
+  if(!page.length){
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">◎</div><p>No partners match your filters</p></div></td></tr>`;
+  } else {
+    tbody.innerHTML=page.map(p=>{
+      const ws=p.w?`<a href="${p.w.startsWith('http')?p.w:'https://'+p.w}" target="_blank" class="website-link">↗ ${esc(p.w).substring(0,25)}</a>`:'—';
+      return `<tr>
+        <td><div class="org-name">${flag(p.c)} ${esc(p.n)}</div><div class="org-id">${esc(p.i)}</div></td>
+        <td>${typeBadge(p.t)}</td>
+        <td><div style="font-size:12.5px;color:var(--ink-soft)">${esc(p.c)}</div></td>
+        <td><div style="font-size:12px;color:var(--ink-muted);max-width:160px">${esc((p.ind||'').substring(0,45))}</div></td>
+        <td>${mouBadge(p.m)}</td>
+        <td>${scoreDots(p.sc)}</td>
+        <td>${ws}</td>
+      </tr>`;
+    }).join('');
+  }
+  renderPagination();
+}
+function updateDirCount(){
+  document.getElementById('dir-count').textContent=FILTERED.length.toLocaleString()+' partner'+(FILTERED.length!==1?'s':'');
+}
+
+// ── Pagination ───────────────────────────────────────────────
+function renderPagination(){
+  const total=Math.ceil(FILTERED.length/PAGE_SIZE);
+  const pag=document.getElementById('dir-pagination');
+  if(total<=1){pag.innerHTML='';return}
+  let h=`<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Prev</button>`;
+  const start=Math.max(1,currentPage-2),end=Math.min(total,currentPage+2);
+  if(start>1)h+=`<button class="page-btn" onclick="goPage(1)">1</button>${start>2?'<span class="page-info">…</span>':''}`;
+  for(let p=start;p<=end;p++)h+=`<button class="page-btn${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</button>`;
+  if(end<total)h+=`${end<total-1?'<span class="page-info">…</span>':''}<button class="page-btn" onclick="goPage(${total})">${total}</button>`;
+  h+=`<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''}>Next ›</button>`;
+  h+=`<span class="page-info">${((currentPage-1)*PAGE_SIZE+1).toLocaleString()}–${Math.min(currentPage*PAGE_SIZE,FILTERED.length).toLocaleString()} of ${FILTERED.length.toLocaleString()}</span>`;
+  pag.innerHTML=h;
+}
+function goPage(p){
+  const total=Math.ceil(FILTERED.length/PAGE_SIZE);
+  if(p<1||p>total)return;
+  currentPage=p;renderDirTable();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── Navigation ───────────────────────────────────────────────
+function setupNav(){
+  document.querySelectorAll('.nav-item').forEach(item=>{
+    item.addEventListener('click',()=>{
+      const view=item.dataset.view,ft=item.dataset.filterType||'';
+      switchView(view,ft,item);
+    });
+  });
+}
+function switchView(view,typeFilter,item){
+  currentView=view;activeTypeFilter=typeFilter||'';
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(item)item.classList.add('active');
+  else{const m=document.querySelector(`[data-view="${view}"]`);if(m)m.classList.add('active')}
+  if(view==='directory'){
+    document.getElementById('filter-type').value=typeFilter||'';
+    const labels={STR:'Startups & SMEs',CRP:'Corporates',INV:'Investors',ACD:'Academia',GOV:'Gov & Associations','':"All"};
+    document.getElementById('dir-heading-sub').textContent=(typeFilter?labels[typeFilter]+' — ':'')+'Ecosystem partner directory';
+    applyFiltersAndRender();
+  }
+}
+
+// ── Utils ─────────────────────────────────────────────────────
+function pct(n,total){if(!total)return'0%';return Math.round((n/total)*100)+'%'}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// ── Bar animations ────────────────────────────────────────────
+function animateBars(){
+  document.querySelectorAll('.kpi-progress-fill,.cat-bar').forEach(b=>{
+    const w=b.style.width;b.style.width='0%';
+    setTimeout(()=>{b.style.width=w},300);
+  });
+}
+</script>
+</body>
+</html>
