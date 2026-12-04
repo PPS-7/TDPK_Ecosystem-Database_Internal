@@ -337,12 +337,7 @@ fetch(API)
   .then(r=>r.json())
   .then(data=>{
     const raw=Array.isArray(data)?data:(data.partners||[]);
-    const seen=new Set();
-    ALL=raw.filter(p=>{
-      if(!p.i)return false;
-      if(seen.has(p.i))return false;
-      seen.add(p.i);return true;
-    });
+    ALL=raw.filter(p=>!!String(p.i||'').trim());
     stats();dash();navC();buildCF();of();
     document.getElementById('lo').style.display='none';
     document.getElementById('app').style.display='grid';
